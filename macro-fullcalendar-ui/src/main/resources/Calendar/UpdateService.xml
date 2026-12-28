@@ -91,7 +91,7 @@
           #set ($cduration = '30')
         #end
         #set ($nduration = $mathtool.toInteger($cduration))
-        #set ($nduration = $nduration + $dayDelta * 24 + $minuteDelta)
+        #set ($nduration = $nduration + $dayDelta * 1440 + $minuteDelta)
         #set ($discard   = $pagedoc.set($durationfield, "$!{nduration}"))
         #set ($success   = true)
       #end

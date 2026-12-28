@@ -532,9 +532,11 @@ require(['fullcalendar-setup'], function() {
       savedBox.hide();
       failedBox.hide();
 
-      // Compute days and minutes in order to keep backwards compatibility
-      var dayDelta = delta._data.days;
-      var minuteDelta = delta._data.hours * 60 + delta._data.minutes;
+      // Compute days and minutes in order to keep backwards compatibility. Use the total duration because the days
+      // component of a moment duration doesn't include the days that are converted to months.
+      var totalMinutes = Math.round(delta.asMinutes());
+      var dayDelta = Math.trunc(totalMinutes / 1440);
+      var minuteDelta = totalMinutes % 1440;
 
       // Let's call the calendar update
       var url = '$escapetool.javascript($updateURL)';
@@ -546,7 +548,7 @@ require(['fullcalendar-setup'], function() {
         savingBox.hide();
         failedBox.show();
         revertFunc();
-      }).success(function(data) {
+      }).done(function(data) {
         if (data.indexOf("OK") == 0) {
           savingBox.hide();
           savedBox.show();
