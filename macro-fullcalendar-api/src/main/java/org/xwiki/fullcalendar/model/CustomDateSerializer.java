@@ -20,8 +20,9 @@
 package org.xwiki.fullcalendar.model;
 
 import java.io.IOException;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 import org.xwiki.stability.Unstable;
@@ -31,8 +32,8 @@ import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
 
 /**
- * Custom serializer for {@link Date} objects. Uses a {@link SimpleDateFormat} to format the object into a string with
- * the pattern: "yyyy-MM-dd'T'HH:mm:ss.sss".
+ * Custom serializer for {@link Date} objects. Uses a {@link DateTimeFormatter} to format the object into a string
+ * with the pattern: "yyyy-MM-dd'T'HH:mm:ss.SSS".
  *
  * @version $Id$
  * @since 2.4.3
@@ -40,11 +41,13 @@ import com.fasterxml.jackson.databind.SerializerProvider;
 @Unstable
 public class CustomDateSerializer extends JsonSerializer<Date>
 {
-    private final DateFormat jsonDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.sss");
+    // The serializer instance is shared between threads, so the formatter has to be thread-safe.
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS");
 
     @Override
     public void serialize(Date value, JsonGenerator gen, SerializerProvider serializers) throws IOException
     {
-        gen.writeString(value != null ? jsonDateFormat.format(value) : null);
+        gen.writeString(value != null
+            ? FORMATTER.format(Instant.ofEpochMilli(value.getTime()).atZone(ZoneId.systemDefault())) : null);
     }
 }

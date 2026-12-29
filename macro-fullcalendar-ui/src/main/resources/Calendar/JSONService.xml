@@ -160,6 +160,7 @@
   #if ($hasMore)
     #set ($items = $items.subList(0, $pageSize))
   #end
+  #set ($eventDateFormat = "yyyy-MM-dd'T'HH:mm")
   #foreach ($item in $items)
     ## Skip the documents the current user is not allowed to view, without loading them.
     #set ($itemReference = $services.model.resolveDocument($item))
@@ -171,17 +172,17 @@
     #end
     ##
     #if ($startdate)
-      #set ($start  = $xwiki.formatDate($startdate, 'yyyy/MM/dd HH:mm'))
+      #set ($start  = $xwiki.formatDate($startdate, $eventDateFormat))
       #set ($allDay = true)
       #if ($endField != '')
         #set ($enddate = $itemdoc.getValue($endField))
-        #set ($end = $xwiki.formatDate($enddate, 'yyyy/MM/dd HH:mm'))
+        #set ($end = $xwiki.formatDate($enddate, $eventDateFormat))
         #set ($allDay  = false)
       #elseif ($durationField != '')
         #set ($duration  = $itemdoc.getValue($durationField))
         #set ($enddate = $xwiki.jodatime.getDateTime($startdate.getTime()))
         #set ($enddate = $enddate.plusMinutes($numbertool.toNumber($duration).intValue()))
-        #set ($end     = $xwiki.formatDate($enddate.toDate(), 'yyyy/MM/dd HH:mm'))
+        #set ($end     = $xwiki.formatDate($enddate.toDate(), $eventDateFormat))
         #set ($allDay  = false)
       #end
       #set ($currentResult = {
